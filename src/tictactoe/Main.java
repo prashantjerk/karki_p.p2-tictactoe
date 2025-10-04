@@ -19,9 +19,13 @@ public class Main {
 
         out.println("Welcome to Tic Tac Toe!");
 
-        // Create two human players
-        Player player1 = new ConsolePlayer(scanner, out, Board.Piece.X);
-        Player player2 = new ConsolePlayer(scanner, out, Board.Piece.O);
+        boolean player1IsComputer = console.askIfPlayerShouldBeAComputer(1);
+        boolean player2IsComputer = console.askIfPlayerShouldBeAComputer(2);
+
+        // Create players based on user choice
+        Player player1 = createPlayer(player1IsComputer, Board.Piece.X, scanner, out);
+        Player player2 = createPlayer(player2IsComputer, Board.Piece.O, scanner, out);
+
 
         // Create the game board
         Board board = new Board();
@@ -54,5 +58,18 @@ public class Main {
 
         out.println("Thanks for playing!");
         scanner.close();
+    }
+
+    // creates player based on whether it should be human or AI
+    private static Player createPlayer(boolean isComputer, Board.Piece piece, Scanner scanner, PrintStream out) {
+        Player player = null;
+
+        if (isComputer) {
+            player = new ComputerPlayer(piece);
+        } else {
+            player = new ConsolePlayer(scanner, out, piece);
+        }
+
+        return player;
     }
 }

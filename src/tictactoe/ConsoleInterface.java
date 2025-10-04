@@ -17,9 +17,25 @@ public class ConsoleInterface {
     }
 
     public boolean askIfPlayerShouldBeAComputer(int playerNr) {
-        // For MS1, always false
-        printer.println("Player " + playerNr + " will be a human player.");
-        return false;
+        boolean isComputer = false;
+        boolean validInput = false;
+
+        while (!validInput) {
+            printer.println("Should Player " + playerNr + " be a computer? (yes/no): ");
+            String input = scanner.nextLine().trim().toLowerCase();
+
+            if (input.equals("yes") || input.equals("y")) {
+                isComputer = true;
+                validInput = true;
+            } else if (input.equals("no") || input.equals("n")) {
+                isComputer = false;
+                validInput = true;
+            } else {
+                printer.println("Invalid input. Please enter 'yes' or 'no'.");
+            }
+        }
+
+        return isComputer;
     }
 
     public void printBoard(Board board) {
