@@ -25,48 +25,36 @@ public class ConsolePlayer implements Player {
         boolean validMove = false;
 
         while (!validMove) {
-            // Prompt user for input
-            out.println("Player " + piece + ", enter your move");
-            out.print("NOTE: Enter row and column (0-2), separated by space: ");
+            out.println("Player " + piece + ", enter your move:");
+            out.println("Enter row and column (0-2), separated by space: ");
 
-            Board.Position position = parseAndValidateInput();
-            if (position != null) { // input is valid
-                try {
-                    board.playPiece(position, piece);
-                    validMove = true; // move successful
-                } catch (IllegalMoveException e) {
-                    out.println("Invalid move: " + e.getMessage());
+            try {
+                // get user input
+                String input = scanner.nextLine().trim();
+                String[] parts = input.split("\\s+");
+
+                if (parts.length != 2) {
+                    out.println("Invalid input format. Please enter row and column separated by space.");
+                } else {
+                    int row = Integer.parseInt(parts[0]);
+                    int col = Integer.parseInt(parts[1]);
+
+                    // validate bounds
+                    if (row < 0 || row >= Board.MAX_ROWS || col < 0 || col >= Board.MAX_COLUMNS) {
+                        out.println("Invalid position. Row and column must be between 0 and 2.");
+                    } else {
+                        Board.Position position = new Board.Position(row, col);
+
+                        // try to make the move
+                        board.playPiece(position, piece);
+                        validMove = true;
+                    }
                 }
+            } catch (NumberFormatException e) {
+                out.println("Invalid input. Please enter numbers only.");
+            } catch (IllegalMoveException e) {
+                out.println("Invalid move: " + e.getMessage());
             }
-            // if position is null, loop continues automatically
-        }
-    }
-
-     // Parses the user input and validates row and column and
-     // return a Position if input is valid; null otherwise
-    private Board.Position parseAndValidateInput() {
-        String input = scanner.nextLine().trim();
-        String[] parts = input.split("\\s+");
-
-        if (parts.length != 2) {
-            out.println("Invalid input format. Please enter row and column separated by space.");
-            return null;
-        }
-
-        try {
-            int row = Integer.parseInt(parts[0]);
-            int col = Integer.parseInt(parts[1]);
-
-            if (row >= 0 && row < Board.MAX_ROWS && col >= 0 && col < Board.MAX_COLUMNS) {
-                return new Board.Position(row, col); // valid position
-            } else {
-                out.println("Invalid position. Row and column must be between 0 and 2.");
-                return null;
-            }
-
-        } catch (NumberFormatException e) {
-            out.println("Invalid input. Please enter numbers only.");
-            return null;
         }
     }
 }

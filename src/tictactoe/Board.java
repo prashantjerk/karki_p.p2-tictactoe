@@ -115,7 +115,7 @@ public class Board implements Cloneable {
 
     // return the current state of the game
     public State getGameState() {
-        State result;
+        State result = State.INCOMPLETE;
 
         if (hasWon(Piece.X)) {
             result = State.XWINS;
@@ -123,8 +123,6 @@ public class Board implements Cloneable {
             result = State.OWINS;
         } else if (emptyPositions().isEmpty()) {
             result = State.DRAW;
-        } else {
-            result = State.INCOMPLETE;
         }
 
         return result;

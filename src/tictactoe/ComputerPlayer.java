@@ -7,21 +7,25 @@ import java.util.Collection;
 // this class makes AI functional
 public class ComputerPlayer implements Player {
     private Board.Piece piece;
+    private ULHashMap<Board, Board.Position> cache;
     private boolean cachingEnabled;
 
     // constructor of ComputerPlayer
     public ComputerPlayer(Board.Piece piece) {
         this.piece = piece;
         this.cachingEnabled = false;
+        this.cache = null;
     }
 
     //constructor the caching part of the project
-    public ComputerPlayer(Board.Piece piece, boolean cachingEnabled) throws UnsupportedOperationException {
+    public ComputerPlayer(Board.Piece piece, boolean cachingEnabled) {
         this.piece = piece;
+        this.cachingEnabled = cachingEnabled;
         if (cachingEnabled) {
-            throw new UnsupportedOperationException("Caching not yet implemented for Milestone 2");
+            this.cache = new ULHashMap<>();
+        } else {
+            this.cache = null;
         }
-        this.cachingEnabled = false;
     }
 
     // makes single next move for the piece in the given `board`
@@ -39,6 +43,10 @@ public class ComputerPlayer implements Player {
 
     // find the best move using minimax algorithm
     private Board.Position findBestMove(Board board) {
+        if (cachingEnabled && cache.containsKey(board)) {
+            return cache.lookup(board);
+        }
+
         Collection<Board.Position> emptyPositions = board.emptyPositions();
         Board.Position bestPosition = null;
         int bestValue = 0;
@@ -47,9 +55,17 @@ public class ComputerPlayer implements Player {
         // Evaluate all possible moves
         for (Board.Position position : emptyPositions) {
             Board clonedBoard = board.clone();
+            boolean moveSuccessful = false;
 
             try {
                 clonedBoard.playPiece(position, piece);
+                moveSuccessful = true;
+            } catch (IllegalMoveException e) {
+                // this is for the debug purpose as this should never be printed
+                System.err.println("Unexpected IllegalMoveException" + e.getMessage());
+            }
+
+            if (moveSuccessful) {
                 int moveValue = minimax(clonedBoard, getOpponentPiece(piece));
 
                 // Update best move based on maximizing or minimizing
@@ -72,10 +88,12 @@ public class ComputerPlayer implements Player {
                         bestValue = moveValue;
                     }
                 }
-            } catch (IllegalMoveException e) {
-                // this is for the debug purpose as this should never be printed
-                System.err.println("Unexpected IllegalMoveException" + e.getMessage());
             }
+        }
+
+        // Store in cache if caching is enabled
+        if (cachingEnabled && bestPosition != null) {
+            cache.put(board.clone(), bestPosition);
         }
 
         return bestPosition;
@@ -109,9 +127,17 @@ public class ComputerPlayer implements Player {
 
         for (Board.Position position : emptyPositions) {
             Board clonedBoard = board.clone();
+            boolean moveSuccessful = false;
 
             try {
                 clonedBoard.playPiece(position, currentPiece);
+                moveSuccessful = true;
+            } catch (IllegalMoveException e) {
+                // this is for the debug purpose as this should never be printed
+                System.err.println("Unexpected IllegalMoveException" + e.getMessage());
+            }
+
+            if (moveSuccessful) {
                 int moveValue = minimax(clonedBoard, getOpponentPiece(currentPiece));
 
                 if (firstMove) {
@@ -131,14 +157,12 @@ public class ComputerPlayer implements Player {
                         bestValue = moveValue;
                     }
                 }
-            } catch (IllegalMoveException e) {
-                // this is for the debug purpose as this should never be printed
-                System.err.println("Unexpected IllegalMoveException" + e.getMessage());
             }
         }
 
         return bestValue;
     }
+
 
     // gets opponent piece
     private Board.Piece getOpponentPiece(Board.Piece currentPiece) {
