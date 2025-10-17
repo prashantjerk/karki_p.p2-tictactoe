@@ -28,7 +28,6 @@ public class ConsoleInterface {
                 isComputer = true;
                 validInput = true;
             } else if (input.equals("no") || input.equals("n")) {
-                isComputer = false;
                 validInput = true;
             } else {
                 printer.println("Invalid input. Please enter 'yes' or 'no'.");
@@ -64,7 +63,8 @@ public class ConsoleInterface {
             }
             printer.println();
 
-            // Print separator line (except after last row)
+            // Print separator line
+            // exfept after the last row
             if (row < Board.MAX_ROWS - 1) {
                 printer.println("  -----------");
             }

@@ -4,7 +4,7 @@
 package tictactoe;
 
 // thrown when the user makes an illegal move
-public class IllegalMoveException extends Exception {
+public class IllegalMoveException extends RuntimeException {
     public IllegalMoveException() {
         super();
     }

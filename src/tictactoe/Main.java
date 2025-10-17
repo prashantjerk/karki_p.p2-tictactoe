@@ -22,15 +22,9 @@ public class Main {
         boolean player1IsComputer = console.askIfPlayerShouldBeAComputer(1);
         boolean player2IsComputer = console.askIfPlayerShouldBeAComputer(2);
 
-        // ask if caching should be enabled for computer players
-        boolean cachingEnabled = false;
-        if (player1IsComputer || player2IsComputer) {
-            cachingEnabled = askForCaching(scanner, out);
-        }
-
         // Create players based on user choice
-        Player player1 = createPlayer(player1IsComputer, Board.Piece.X, scanner, out, cachingEnabled);
-        Player player2 = createPlayer(player2IsComputer, Board.Piece.O, scanner, out, cachingEnabled);
+        Player player1 = createPlayer(player1IsComputer, Board.Piece.X, scanner, out);
+        Player player2 = createPlayer(player2IsComputer, Board.Piece.O, scanner, out);
 
 
         // Create the game board
@@ -50,7 +44,7 @@ public class Main {
             // Display the board after the move
             console.printBoard(board);
 
-            // Update game state
+            // update game state
             gameState = board.getGameState();
 
             // Switch players only if game is still incomplete
@@ -59,7 +53,7 @@ public class Main {
             }
         }
 
-        // Display final result
+        // display final result
         console.displayGameResult(gameState);
 
         out.println("Thanks for playing!");
@@ -67,38 +61,15 @@ public class Main {
     }
 
     // creates player based on whether it should be human or AI
-    private static Player createPlayer(boolean isComputer, Board.Piece piece, Scanner scanner, PrintStream out, boolean cachingEnabled) {
+    private static Player createPlayer(boolean isComputer, Board.Piece piece, Scanner scanner, PrintStream out) {
         Player player = null;
 
         if (isComputer) {
-            player = new ComputerPlayer(piece, cachingEnabled);
+            player = new ComputerPlayer(piece);
         } else {
             player = new ConsolePlayer(scanner, out, piece);
         }
 
         return player;
-    }
-
-    // ask if cachning should be enableed for the AI player
-    private static boolean askForCaching(Scanner scanner, PrintStream out) {
-        boolean cachingEnabled = false;
-        boolean validInput = false;
-
-        while (!validInput) {
-            out.println("Enable caching for AI players? (yes/no): ");
-            String input = scanner.nextLine().trim().toLowerCase();
-
-            if (input.equals("yes") || input.equals("y")) {
-                cachingEnabled = true;
-                validInput = true;
-            } else if (input.equals("no") || input.equals("n")) {
-                cachingEnabled = false;
-                validInput = true;
-            } else {
-                out.println("Invalid input. Please enter 'yes' or 'no'.");
-            }
-        }
-
-        return cachingEnabled;
     }
 }
